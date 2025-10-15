@@ -1,4 +1,4 @@
-package com.proyecto_backend.FoodHub;
+package com.proyecto_backend.FoodHub.model;
 
 
 import jakarta.persistence.*;

@@ -1,5 +1,4 @@
-package com.proyecto_backend.FoodHub;
-
+package com.proyecto_backend.FoodHub.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -12,13 +11,19 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "Usuario")
-public class Usuario {
+
+@Table(name = "Reseñas")
+
+public class    Resena {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String nombre;
-    private String correo;
-    private String rol;
+    private int calificacion;
+    private String comentario;
 
+    @ManyToOne
+    private Usuario usuario;
+
+    @ManyToOne
+    private Producto producto;
 }
