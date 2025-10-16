@@ -1,4 +1,10 @@
 package com.proyecto_backend.FoodHub.repository;
 
-public class CategoriaRepository {
+import com.proyecto_backend.FoodHub.model.Categoria;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class CategoriaRepository extends JpaRepository<Categoria,Long> {
+    public Categoria findByNombre(String nombre);
 }
