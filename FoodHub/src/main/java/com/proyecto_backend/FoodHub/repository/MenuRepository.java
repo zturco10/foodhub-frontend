@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class MenuRepository extends JpaRepository<Menu,Long> {
-    public Menu findByDia(String dia);
+public interface MenuRepository extends JpaRepository<Menu, Long> {
+
+    Menu findByDia(String dia);
 }

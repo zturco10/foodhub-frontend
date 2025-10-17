@@ -1,6 +1,5 @@
 package com.proyecto_backend.FoodHub.service;
 
-import com.proyecto_backend.FoodHub.model.Resena;
 import com.proyecto_backend.FoodHub.model.Usuario;
 import com.proyecto_backend.FoodHub.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
