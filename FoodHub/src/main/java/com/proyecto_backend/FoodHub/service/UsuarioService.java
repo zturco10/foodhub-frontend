@@ -1,11 +1,12 @@
 package com.proyecto_backend.FoodHub.service;
 
+import com.proyecto_backend.FoodHub.exception.UserAlreadyExistsException;
+import com.proyecto_backend.FoodHub.exception.UserNotFoundException;
 import com.proyecto_backend.FoodHub.model.Usuario;
 import com.proyecto_backend.FoodHub.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UsuarioService {
@@ -19,19 +20,29 @@ public class UsuarioService {
         return usuarioRepository.findAll();
     }
 
-    public Optional<Usuario> buscarPorId(Long id) {
-        return usuarioRepository.findById(id);
+    public Usuario buscarPorId(Long id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("No se encontró el usuario con ID: " + id));
     }
 
     public Usuario guardar(Usuario usuario) {
+        if (usuarioRepository.findByCorreo(usuario.getCorreo()) != null) {
+            throw new UserAlreadyExistsException("Ya existe un usuario con el correo: " + usuario.getCorreo());
+        }
         return usuarioRepository.save(usuario);
     }
 
     public void eliminar(Long id) {
+        if (!usuarioRepository.existsById(id)) {
+            throw new UserNotFoundException("No se puede eliminar. El usuario con ID " + id + " no existe.");
+        }
         usuarioRepository.deleteById(id);
     }
 
     public Usuario buscarPorCorreo(String correo) {
-        return usuarioRepository.findByCorreo(correo);
+        return usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con correo: " + correo));
+
     }
+
 }

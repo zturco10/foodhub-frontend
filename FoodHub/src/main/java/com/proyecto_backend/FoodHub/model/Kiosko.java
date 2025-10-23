@@ -15,15 +15,26 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "Kioskos")
+@Table(name = "kioskos")
 
 public class Kiosko {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false,  unique = true)
     private String nombre;
+
+    @Column(nullable = false)
     private String ubicacion;
+
+    @Column(nullable = false)
     private String horario;
+
+    @Column(nullable = false)
+    private String descripcion;
+
+
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

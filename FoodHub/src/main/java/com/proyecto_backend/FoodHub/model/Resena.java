@@ -12,13 +12,17 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "Reseñas")
+@Table(name = "reseñas")
 
 public class Resena {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column
     private int calificacion;
+
+    @Column(length = 280)
     private String comentario;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -13,14 +13,23 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "Usuario")
+@Table(name = "usuarios")
 public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
+    private String contrasena;
+
+    @Column(nullable = false)
     private String nombre;
+
+    @Column(nullable = false,  unique = true)
     private String correo;
-    private String rol;
+
+    @Enumerated(EnumType.STRING)
+    private Rol rol; // "ESTUDIANTE", "STAFF", "VENDEDOR", "ADMIN"
 
     @OneToMany(mappedBy = "vendedor", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
