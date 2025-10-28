@@ -1,14 +1,18 @@
 package com.proyecto_backend.FoodHub.service;
 
 import com.proyecto_backend.FoodHub.dto.ResenaDTO;
+import com.proyecto_backend.FoodHub.exception.AccesoNoAutorizadoException;
 import com.proyecto_backend.FoodHub.exception.ResourceNotFoundException;
 import com.proyecto_backend.FoodHub.model.Producto;
 import com.proyecto_backend.FoodHub.model.Resena;
+import com.proyecto_backend.FoodHub.model.Rol;
 import com.proyecto_backend.FoodHub.model.Usuario;
 import com.proyecto_backend.FoodHub.repository.ProductoRepository;
 import com.proyecto_backend.FoodHub.repository.ResenaRepository;
 import com.proyecto_backend.FoodHub.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,9 +30,11 @@ public class ResenaService {
 
     public ResenaDTO guardarResena(ResenaDTO dto) {
         Resena resena;
+        Usuario usuarioAutenticado = getUsuarioAutenticado();
         if (dto.getId() != null) {
             resena = resenaRepository.findById(dto.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Reseña no encontrada con ID: " + dto.getId()));
+            validarPropietario(resena, usuarioAutenticado);
         } else {
             resena = new Resena();
         }
@@ -63,10 +69,27 @@ public class ResenaService {
     }
 
     public void eliminarResena(Long id) {
-        if (!resenaRepository.existsById(id)) {
-            throw new ResourceNotFoundException("No se puede eliminar. Reseña no existe con ID: " + id);
-        }
+        Resena resena = resenaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se puede eliminar. Reseña no existe con ID: " + id));
+        Usuario usuarioAutenticado = getUsuarioAutenticado();
+        validarPropietario(resena, usuarioAutenticado);
         resenaRepository.deleteById(id);
+    }
+
+    private Usuario getUsuarioAutenticado() {
+        String correo = SecurityContextHolder.getContext().getAuthentication().getName();
+        return usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado en contexto de seguridad"));
+    }
+
+    private void validarPropietario(Resena resena, Usuario usuario) {
+        if (usuario.getRol() == Rol.ADMIN) {
+            return; // Admin puede borrar cualquier reseña
+        }
+
+        if (resena.getUsuario() == null || !resena.getUsuario().getId().equals(usuario.getId())) {
+            throw new AccesoNoAutorizadoException("No tienes permiso para modificar esta reseña.");
+        }
     }
 
     public List<ResenaDTO> obtenerPorProducto(Long productoId) {

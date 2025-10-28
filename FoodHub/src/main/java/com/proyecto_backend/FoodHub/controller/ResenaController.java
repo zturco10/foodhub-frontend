@@ -3,6 +3,7 @@ package com.proyecto_backend.FoodHub.controller;
 import com.proyecto_backend.FoodHub.dto.ResenaDTO;
 import com.proyecto_backend.FoodHub.service.ResenaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -10,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/resenas")
+@RequestMapping("/api/v1/resenas")
 @CrossOrigin(origins = "*")
 public class ResenaController {
 
@@ -18,9 +19,10 @@ public class ResenaController {
     private ResenaService resenaService;
 
     @PostMapping
-    @PreAuthorize("hasRole('CLIENTE')") // Solo los clientes pueden crear reseñas
+    @PreAuthorize("hasRole('CLIENTE')")
+    // ✅ Devuelve 201 Created
     public ResponseEntity<ResenaDTO> crearResena(@RequestBody ResenaDTO resenaDTO) {
-        return ResponseEntity.ok(resenaService.guardarResena(resenaDTO));
+        return ResponseEntity.status(HttpStatus.CREATED).body(resenaService.guardarResena(resenaDTO));
     }
 
     @GetMapping

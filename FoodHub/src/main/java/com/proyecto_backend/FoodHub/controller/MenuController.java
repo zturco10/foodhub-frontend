@@ -2,6 +2,7 @@ package com.proyecto_backend.FoodHub.controller;
 
 import com.proyecto_backend.FoodHub.dto.MenuDTO;
 import com.proyecto_backend.FoodHub.service.MenuService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize; // Importar
 import org.springframework.web.bind.annotation.*;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/menus")
+@RequestMapping("/api/v1/menus")
 @CrossOrigin(origins = "*")
 public class MenuController {
 
@@ -41,10 +42,11 @@ public class MenuController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')") // Solo Admin puede crear menús
+    @PreAuthorize("hasRole('ADMIN')")
+    // ✅ Devuelve 201 Created
     public ResponseEntity<MenuDTO> crear(@RequestBody MenuDTO menuDTO) {
         MenuDTO nuevo = menuService.guardar(menuDTO);
-        return ResponseEntity.ok(nuevo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
     }
 
     @PutMapping("/{id}")

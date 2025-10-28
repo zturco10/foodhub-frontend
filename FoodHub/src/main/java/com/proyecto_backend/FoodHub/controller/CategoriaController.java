@@ -2,13 +2,15 @@ package com.proyecto_backend.FoodHub.controller;
 
 import com.proyecto_backend.FoodHub.dto.CategoriaDTO; // Importar DTO
 import com.proyecto_backend.FoodHub.service.CategoriaService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/categorias")
+@RequestMapping("/api/v1/categorias")
 @CrossOrigin(origins = "*")
 public class CategoriaController {
 
@@ -35,9 +37,11 @@ public class CategoriaController {
     // pero si lo mantienes, debe devolver CategoriaDTO.
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    // ✅ Devuelve 201 Created
     public ResponseEntity<CategoriaDTO> crear(@RequestBody CategoriaDTO categoriaDTO) {
         CategoriaDTO nueva = categoriaService.guardar(categoriaDTO);
-        return ResponseEntity.ok(nueva);
+        return ResponseEntity.status(HttpStatus.CREATED).body(nueva);
     }
 
     @PutMapping("/{id}")

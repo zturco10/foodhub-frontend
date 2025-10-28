@@ -2,6 +2,7 @@ package com.proyecto_backend.FoodHub.controller;
 
 import com.proyecto_backend.FoodHub.dto.ProductoDTO;
 import com.proyecto_backend.FoodHub.service.ProductoService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/productos")
+@RequestMapping("/api/v1/productos")
 @CrossOrigin(origins = "*")
 public class ProductoController {
 
@@ -41,10 +42,21 @@ public class ProductoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')") // Clientes (independientes) y Admin pueden crear
+    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')")
+    // ✅ Devuelve 201 Created
     public ResponseEntity<ProductoDTO> crearProducto(@RequestBody ProductoDTO productoDTO) {
         ProductoDTO nuevoProducto = productoService.guardar(productoDTO);
-        return ResponseEntity.ok(nuevoProducto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(nuevoProducto);
+    }
+
+    @GetMapping("/buscar")
+    @PreAuthorize("permitAll()") // Cualquiera puede buscar
+    public ResponseEntity<List<ProductoDTO>> buscarProductos(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Double precioMax) {
+
+        List<ProductoDTO> productos = productoService.buscarYFiltrar(nombre, precioMax);
+        return ResponseEntity.ok(productos);
     }
 
     @PutMapping("/{id}")

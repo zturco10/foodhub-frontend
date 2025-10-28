@@ -7,13 +7,14 @@ import com.proyecto_backend.FoodHub.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/v1/usuarios")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
@@ -24,6 +25,7 @@ public class UsuarioController {
 
     // ✅ 1. Listar todos los usuarios (convertimos manualmente dentro del método)
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UsuarioDTO>> listarTodos() {
         List<UsuarioDTO> usuarios = usuarioService.listarTodos().stream()
                 .map(usuario -> {
@@ -41,6 +43,7 @@ public class UsuarioController {
 
     // ✅ 2. Buscar usuario por ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UsuarioDTO> buscarPorId(@PathVariable Long id) {
         Usuario usuario = usuarioService.buscarPorId(id);
 
@@ -55,6 +58,7 @@ public class UsuarioController {
 
     // ✅ 3. Buscar usuario por correo
     @GetMapping("/correo/{correo}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UsuarioDTO> buscarPorCorreo(@PathVariable String correo) {
         Usuario usuario = usuarioService.buscarPorCorreo(correo);
 
@@ -69,6 +73,7 @@ public class UsuarioController {
 
     // ✅ 4. Crear un nuevo usuario
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UsuarioDTO> crear(@RequestBody @Valid UsuarioRegisterDTO dto) {
         Usuario nuevo = new Usuario();
         nuevo.setNombre(dto.getNombre());
@@ -89,6 +94,7 @@ public class UsuarioController {
 
     // ✅ 5. Actualizar usuario existente
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UsuarioDTO> actualizar(@PathVariable Long id, @RequestBody UsuarioRegisterDTO dto) {
         Usuario existente = usuarioService.buscarPorId(id);
 
@@ -110,6 +116,7 @@ public class UsuarioController {
 
     // ✅ 6. Eliminar usuario
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         usuarioService.eliminar(id);
         return ResponseEntity.noContent().build(); // 204 No Content

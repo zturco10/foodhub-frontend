@@ -1,9 +1,12 @@
 package com.proyecto_backend.FoodHub.service;
 
 import com.proyecto_backend.FoodHub.dto.ProductoDTO;
+import com.proyecto_backend.FoodHub.exception.AccesoNoAutorizadoException;
 import com.proyecto_backend.FoodHub.exception.ResourceNotFoundException;
 import com.proyecto_backend.FoodHub.model.*;
 import com.proyecto_backend.FoodHub.repository.*;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -41,9 +44,11 @@ public class ProductoService {
 
     public ProductoDTO guardar(ProductoDTO dto) {
         Producto producto;
+        Usuario usuarioAutenticado = getUsuarioAutenticado();
         if (dto.getId() != null) {
             producto = productoRepository.findById(dto.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con ID: " + dto.getId()));
+            validarPropietario(producto, usuarioAutenticado);
         } else {
             producto = new Producto();
         }
@@ -83,10 +88,42 @@ public class ProductoService {
     }
 
     public void eliminar(Long id) {
-        if (!productoRepository.existsById(id)) {
-            throw new ResourceNotFoundException("No se puede eliminar. Producto no existe con ID: " + id);
-        }
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se puede eliminar. Producto no existe con ID: " + id));
+
+        Usuario usuarioAutenticado = getUsuarioAutenticado();
+        validarPropietario(producto, usuarioAutenticado);
+
         productoRepository.deleteById(id);
+    }
+    public List<ProductoDTO> buscarYFiltrar(String nombre, Double precioMax) {
+        // El query JPQL maneja si los parámetros son null
+        List<Producto> productos = productoRepository.buscarProductos(nombre, precioMax);
+
+        return productos.stream()
+                .map(this::convertirADTO)
+                .collect(Collectors.toList());
+    }
+
+    private Usuario getUsuarioAutenticado() {
+        String correo = SecurityContextHolder.getContext().getAuthentication().getName();
+        return usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado en contexto de seguridad"));
+    }
+
+    /**
+     * Valida si el usuario es el propietario del producto o es un ADMIN.
+     */
+    private void validarPropietario(Producto producto, Usuario usuario) {
+        // Si el rol es ADMIN, tiene permiso y salimos
+        if (usuario.getRol() == Rol.ADMIN) {
+            return;
+        }
+
+        // Si no es ADMIN, verificamos si es el propietario
+        if (producto.getVendedor() == null || !producto.getVendedor().getId().equals(usuario.getId())) {
+            throw new AccesoNoAutorizadoException("No tienes permiso para modificar este producto.");
+        }
     }
 
     public ProductoDTO buscarPorNombre(String nombre) {
