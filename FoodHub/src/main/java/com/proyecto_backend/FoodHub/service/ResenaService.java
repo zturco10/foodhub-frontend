@@ -1,51 +1,106 @@
 package com.proyecto_backend.FoodHub.service;
 
+import com.proyecto_backend.FoodHub.dto.ResenaDTO;
+import com.proyecto_backend.FoodHub.exception.ResourceNotFoundException;
+import com.proyecto_backend.FoodHub.model.Producto;
 import com.proyecto_backend.FoodHub.model.Resena;
+import com.proyecto_backend.FoodHub.model.Usuario;
+import com.proyecto_backend.FoodHub.repository.ProductoRepository;
 import com.proyecto_backend.FoodHub.repository.ResenaRepository;
+import com.proyecto_backend.FoodHub.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ResenaService {
 
     @Autowired
     private ResenaRepository resenaRepository;
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+    @Autowired
+    private ProductoRepository productoRepository;
 
-    // 🔹 Crear o actualizar una reseña
-    public Resena guardarResena(Resena resena) {
-        return resenaRepository.save(resena);
+    public ResenaDTO guardarResena(ResenaDTO dto) {
+        Resena resena;
+        if (dto.getId() != null) {
+            resena = resenaRepository.findById(dto.getId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Reseña no encontrada con ID: " + dto.getId()));
+        } else {
+            resena = new Resena();
+        }
+
+        resena.setCalificacion(dto.getCalificacion());
+        resena.setComentario(dto.getComentario());
+
+        // Asignar Usuario
+        Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado para la reseña: " + dto.getUsuarioId()));
+        resena.setUsuario(usuario);
+
+        // Asignar Producto
+        Producto producto = productoRepository.findById(dto.getProductoId())
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado para la reseña: " + dto.getProductoId()));
+        resena.setProducto(producto);
+
+        Resena guardada = resenaRepository.save(resena);
+        return convertirADTO(guardada);
     }
 
-    // 🔹 Obtener todas las reseñas
-    public List<Resena> obtenerTodas() {
-        return resenaRepository.findAll();
+    public List<ResenaDTO> obtenerTodas() {
+        return resenaRepository.findAll().stream()
+                .map(this::convertirADTO)
+                .collect(Collectors.toList());
     }
 
-    // 🔹 Obtener reseña por ID
-    public Optional<Resena> obtenerPorId(Long id) {
-        return resenaRepository.findById(id);
+    public ResenaDTO obtenerPorId(Long id) {
+        Resena resena = resenaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reseña no encontrada con ID: " + id));
+        return convertirADTO(resena);
     }
 
-    // 🔹 Eliminar reseña
     public void eliminarResena(Long id) {
+        if (!resenaRepository.existsById(id)) {
+            throw new ResourceNotFoundException("No se puede eliminar. Reseña no existe con ID: " + id);
+        }
         resenaRepository.deleteById(id);
     }
 
-    // 🔹 Buscar reseñas por producto
-    public List<Resena> obtenerPorProducto(Long productoId) {
-        return resenaRepository.findByProductoId(productoId);
+    public List<ResenaDTO> obtenerPorProducto(Long productoId) {
+        if (!productoRepository.existsById(productoId)) {
+            throw new ResourceNotFoundException("Producto no existe con ID: " + productoId);
+        }
+        return resenaRepository.findByProductoId(productoId).stream()
+                .map(this::convertirADTO)
+                .collect(Collectors.toList());
     }
 
-    // 🔹 Buscar reseñas por usuario
-    public List<Resena> obtenerPorUsuario(Long usuarioId) {
-        return resenaRepository.findByUsuarioId(usuarioId);
+    public List<ResenaDTO> obtenerPorUsuario(Long usuarioId) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new ResourceNotFoundException("Usuario no existe con ID: " + usuarioId);
+        }
+        return resenaRepository.findByUsuarioId(usuarioId).stream()
+                .map(this::convertirADTO)
+                .collect(Collectors.toList());
     }
 
-    // 🔹 Buscar reseñas por calificación específica
-    public List<Resena> obtenerPorCalificacion(int calificacion) {
-        return resenaRepository.findByCalificacion(calificacion);
+    public List<ResenaDTO> obtenerPorCalificacion(int calificacion) {
+        return resenaRepository.findByCalificacion(calificacion).stream()
+                .map(this::convertirADTO)
+                .collect(Collectors.toList());
+    }
+
+    // --- Helper de Conversión ---
+    private ResenaDTO convertirADTO(Resena resena) {
+        ResenaDTO dto = new ResenaDTO();
+        dto.setId(resena.getId());
+        dto.setCalificacion(resena.getCalificacion());
+        dto.setComentario(resena.getComentario());
+        dto.setUsuarioId(resena.getUsuario().getId());
+        dto.setProductoId(resena.getProducto().getId());
+        return dto;
     }
 }

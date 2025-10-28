@@ -1,9 +1,10 @@
 package com.proyecto_backend.FoodHub.controller;
 
-import com.proyecto_backend.FoodHub.model.Resena;
+import com.proyecto_backend.FoodHub.dto.ResenaDTO;
 import com.proyecto_backend.FoodHub.service.ResenaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,59 +17,54 @@ public class ResenaController {
     @Autowired
     private ResenaService resenaService;
 
-    // 🔹 Crear reseña
     @PostMapping
-    public ResponseEntity<Resena> crearResena(@RequestBody Resena resena) {
-        return ResponseEntity.ok(resenaService.guardarResena(resena));
+    @PreAuthorize("hasRole('CLIENTE')") // Solo los clientes pueden crear reseñas
+    public ResponseEntity<ResenaDTO> crearResena(@RequestBody ResenaDTO resenaDTO) {
+        return ResponseEntity.ok(resenaService.guardarResena(resenaDTO));
     }
 
-    // 🔹 Obtener todas las reseñas
     @GetMapping
-    public ResponseEntity<List<Resena>> obtenerTodas() {
+    @PreAuthorize("permitAll()") // Cualquiera puede leer
+    public ResponseEntity<List<ResenaDTO>> obtenerTodas() {
         return ResponseEntity.ok(resenaService.obtenerTodas());
     }
 
-    // 🔹 Obtener reseña por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Resena> obtenerPorId(@PathVariable Long id) {
-        return resenaService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("permitAll()") // Cualquiera puede leer
+    public ResponseEntity<ResenaDTO> obtenerPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(resenaService.obtenerPorId(id));
     }
 
-    // 🔹 Obtener reseñas por producto
     @GetMapping("/producto/{productoId}")
-    public ResponseEntity<List<Resena>> obtenerPorProducto(@PathVariable Long productoId) {
+    @PreAuthorize("permitAll()") // Cualquiera puede leer
+    public ResponseEntity<List<ResenaDTO>> obtenerPorProducto(@PathVariable Long productoId) {
         return ResponseEntity.ok(resenaService.obtenerPorProducto(productoId));
     }
 
-    // 🔹 Obtener reseñas por usuario
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<Resena>> obtenerPorUsuario(@PathVariable Long usuarioId) {
+    @PreAuthorize("permitAll()") // Cualquiera puede leer
+    public ResponseEntity<List<ResenaDTO>> obtenerPorUsuario(@PathVariable Long usuarioId) {
         return ResponseEntity.ok(resenaService.obtenerPorUsuario(usuarioId));
     }
 
-    // 🔹 Obtener reseñas por calificación
     @GetMapping("/calificacion/{valor}")
-    public ResponseEntity<List<Resena>> obtenerPorCalificacion(@PathVariable int valor) {
+    @PreAuthorize("permitAll()") // Cualquiera puede leer
+    public ResponseEntity<List<ResenaDTO>> obtenerPorCalificacion(@PathVariable int valor) {
         return ResponseEntity.ok(resenaService.obtenerPorCalificacion(valor));
     }
 
-    // 🔹 Actualizar reseña
     @PutMapping("/{id}")
-    public ResponseEntity<Resena> actualizarResena(@PathVariable Long id, @RequestBody Resena nuevaResena) {
-        return resenaService.obtenerPorId(id)
-                .map(resenaExistente -> {
-                    resenaExistente.setComentario(nuevaResena.getComentario());
-                    resenaExistente.setCalificacion(nuevaResena.getCalificacion());
-                    return ResponseEntity.ok(resenaService.guardarResena(resenaExistente));
-                })
-                .orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("hasRole('CLIENTE')") // Solo el Cliente dueño puede actualizar
+    public ResponseEntity<ResenaDTO> actualizarResena(@PathVariable Long id, @RequestBody ResenaDTO nuevaResenaDTO) {
+        // (Lógica avanzada faltante: verificar que el usuario autenticado sea el dueño de la reseña)
+        nuevaResenaDTO.setId(id);
+        return ResponseEntity.ok(resenaService.guardarResena(nuevaResenaDTO));
     }
 
-    // 🔹 Eliminar reseña
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')") // El dueño o un Admin pueden borrar
     public ResponseEntity<Void> eliminarResena(@PathVariable Long id) {
+        // (Lógica avanzada faltante: verificar que el usuario autenticado sea el dueño de la reseña)
         resenaService.eliminarResena(id);
         return ResponseEntity.noContent().build();
     }

@@ -1,15 +1,16 @@
 package com.proyecto_backend.FoodHub.controller;
 
-import com.proyecto_backend.FoodHub.model.Menu;
+import com.proyecto_backend.FoodHub.dto.MenuDTO;
 import com.proyecto_backend.FoodHub.service.MenuService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize; // Importar
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/menus")
-@CrossOrigin(origins = "*") // permite peticiones desde el frontend
+@CrossOrigin(origins = "*")
 public class MenuController {
 
     private final MenuService menuService;
@@ -18,62 +19,46 @@ public class MenuController {
         this.menuService = menuService;
     }
 
-    // ✅ Listar todos los menús
     @GetMapping
-    public ResponseEntity<List<Menu>> listarTodos() {
-        List<Menu> menus = menuService.listarTodos();
+    @PreAuthorize("permitAll()") // Cualquiera puede ver los menús
+    public ResponseEntity<List<MenuDTO>> listarTodos() {
+        List<MenuDTO> menus = menuService.listarTodos();
         return ResponseEntity.ok(menus);
     }
 
-    // ✅ Buscar por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Menu> obtenerPorId(@PathVariable Long id) {
-        return menuService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("permitAll()") // Cualquiera puede ver
+    public ResponseEntity<MenuDTO> obtenerPorId(@PathVariable Long id) {
+        MenuDTO menu = menuService.buscarPorId(id);
+        return ResponseEntity.ok(menu);
     }
 
-    // ✅ Buscar por día
     @GetMapping("/dia/{dia}")
-    public ResponseEntity<Menu> obtenerPorDia(@PathVariable String dia) {
-        Menu menu = menuService.buscarPorDia(dia);
-        if (menu != null) {
-            return ResponseEntity.ok(menu);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    @PreAuthorize("permitAll()") // Cualquiera puede ver
+    public ResponseEntity<MenuDTO> obtenerPorDia(@PathVariable String dia) {
+        MenuDTO menu = menuService.buscarPorDia(dia);
+        return ResponseEntity.ok(menu);
     }
 
-    // ✅ Crear nuevo menú
     @PostMapping
-    public ResponseEntity<Menu> crear(@RequestBody Menu menu) {
-        Menu nuevo = menuService.guardar(menu);
+    @PreAuthorize("hasRole('ADMIN')") // Solo Admin puede crear menús
+    public ResponseEntity<MenuDTO> crear(@RequestBody MenuDTO menuDTO) {
+        MenuDTO nuevo = menuService.guardar(menuDTO);
         return ResponseEntity.ok(nuevo);
     }
 
-    // ✅ Actualizar menú existente
     @PutMapping("/{id}")
-    public ResponseEntity<Menu> actualizar(@PathVariable Long id, @RequestBody Menu menu) {
-        return menuService.buscarPorId(id)
-                .map(m -> {
-                    m.setTipo(menu.getTipo());
-                    m.setDia(menu.getDia());
-                    m.setPrecio(menu.getPrecio());
-                    m.setProductos(menu.getProductos());
-                    Menu actualizado = menuService.guardar(m);
-                    return ResponseEntity.ok(actualizado);
-                })
-                .orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("hasRole('ADMIN')") // Solo Admin puede actualizar menús
+    public ResponseEntity<MenuDTO> actualizar(@PathVariable Long id, @RequestBody MenuDTO menuDTO) {
+        menuDTO.setId(id); // Aseguramos el ID
+        MenuDTO actualizado = menuService.guardar(menuDTO);
+        return ResponseEntity.ok(actualizado);
     }
 
-    // ✅ Eliminar menú
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')") // Solo Admin puede borrar menús
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        return menuService.buscarPorId(id)
-                .map(m -> {
-                    menuService.eliminar(id);
-                    return ResponseEntity.noContent().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+        menuService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,8 +1,9 @@
 package com.proyecto_backend.FoodHub.controller;
 
-import com.proyecto_backend.FoodHub.model.Producto;
+import com.proyecto_backend.FoodHub.dto.ProductoDTO;
 import com.proyecto_backend.FoodHub.service.ProductoService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,63 +19,48 @@ public class ProductoController {
         this.productoService = productoService;
     }
 
-    // Listar todos los productos
     @GetMapping
-    public ResponseEntity<List<Producto>> listarTodos() {
-        List<Producto> productos = productoService.listarTodos();
+    @PreAuthorize("permitAll()") // Cualquiera puede ver productos
+    public ResponseEntity<List<ProductoDTO>> listarTodos() {
+        List<ProductoDTO> productos = productoService.listarTodos();
         return ResponseEntity.ok(productos);
     }
 
-    // Buscar producto por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Producto> obtenerPorId(@PathVariable Long id) {
-        return productoService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("permitAll()") // Cualquiera puede ver
+    public ResponseEntity<ProductoDTO> obtenerPorId(@PathVariable Long id) {
+        ProductoDTO producto = productoService.buscarPorId(id);
+        return ResponseEntity.ok(producto);
     }
 
-    // Buscar producto por nombre
     @GetMapping("/nombre/{nombre}")
-    public ResponseEntity<Producto> obtenerPorNombre(@PathVariable String nombre) {
-        Producto producto = productoService.buscarPorNombre(nombre);
-        if (producto != null) {
-            return ResponseEntity.ok(producto);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    @PreAuthorize("permitAll()") // Cualquiera puede ver
+    public ResponseEntity<ProductoDTO> obtenerPorNombre(@PathVariable String nombre) {
+        ProductoDTO producto = productoService.buscarPorNombre(nombre);
+        return ResponseEntity.ok(producto);
     }
 
-    // Crear producto
     @PostMapping
-    public ResponseEntity<Producto> crearProducto(@RequestBody Producto producto) {
-        Producto nuevoProducto = productoService.guardar(producto);
+    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')") // Clientes (independientes) y Admin pueden crear
+    public ResponseEntity<ProductoDTO> crearProducto(@RequestBody ProductoDTO productoDTO) {
+        ProductoDTO nuevoProducto = productoService.guardar(productoDTO);
         return ResponseEntity.ok(nuevoProducto);
     }
 
-    // Actualizar producto
     @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizarProducto(@PathVariable Long id, @RequestBody Producto producto) {
-        return productoService.buscarPorId(id)
-                .map(p -> {
-                    p.setNombre(producto.getNombre());
-                    p.setPrecio(producto.getPrecio());
-                    p.setDescripcion(producto.getDescripcion());
-                    p.setCategorias(producto.getCategorias());
-                    p.setMenu(producto.getMenu());
-                    Producto actualizado = productoService.guardar(p);
-                    return ResponseEntity.ok(actualizado);
-                })
-                .orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("hasAnyRole('CLIENTE', 'KIOSKERO', 'ADMIN')") // Clientes (dueños), Kioskeros y Admin pueden editar
+    public ResponseEntity<ProductoDTO> actualizarProducto(@PathVariable Long id, @RequestBody ProductoDTO productoDTO) {
+        // (Lógica avanzada faltante: verificar que el CLIENTE sea dueño del producto)
+        productoDTO.setId(id);
+        ProductoDTO actualizado = productoService.guardar(productoDTO);
+        return ResponseEntity.ok(actualizado);
     }
 
-    // Eliminar producto
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')") // Clientes (dueños) y Admin pueden borrar
     public ResponseEntity<Void> eliminarProducto(@PathVariable Long id) {
-        if (productoService.buscarPorId(id).isPresent()) {
-            productoService.eliminar(id);
-            return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+        // (Lógica avanzada faltante: verificar que el CLIENTE sea dueño del producto)
+        productoService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

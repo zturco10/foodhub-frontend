@@ -1,8 +1,8 @@
 package com.proyecto_backend.FoodHub.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod; // Importar HttpMethod
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -20,8 +20,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private JwtFilter jwtFilter;
 
     @Bean
     public UserDetailsService userDetailsService() {
@@ -29,13 +27,38 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/public/**").permitAll() // acceso libre
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN") // solo admin
-                        .requestMatchers("/api/user/**").hasAnyRole("USER", "ADMIN")
+                        // 1. Rutas Públicas: Autenticación y consultas (GET)
+                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/menus/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/kioskos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/resenas/**").permitAll()
+
+                        // 2. Rutas para Clientes (Rol "CLIENTE" de tu Enum Rol.java)
+                        .requestMatchers(HttpMethod.POST, "/api/resenas").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.POST, "/api/productos").hasRole("CLIENTE") // Asumo que "CLIENTE" es "vendedor independiente"
+                        .requestMatchers(HttpMethod.PUT, "/api/resenas/**").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/resenas/**").hasRole("CLIENTE")
+
+                        // 3. Rutas para Kioskeros (Rol "KIOSKERO")
+                        // (Asumo que solo pueden editar, no crear ni borrar kioskos)
+                        .requestMatchers(HttpMethod.PUT, "/api/kioskos/**").hasAnyRole("KIOSKERO", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/productos/**").hasAnyRole("KIOSKERO", "ADMIN")
+
+                        // 4. Rutas de Administrador (Rol "ADMIN")
+                        .requestMatchers("/api/menus/**").hasRole("ADMIN")
+                        .requestMatchers("/api/categorias/**").hasRole("ADMIN")
+                        .requestMatchers("/api/usuarios/**").hasRole("ADMIN") // Proteger gestión de usuarios
+                        .requestMatchers(HttpMethod.POST, "/api/kioskos").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/kioskos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasRole("ADMIN")
+
+                        // 5. El resto de peticiones requieren autenticación
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -17,6 +17,12 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.NOT_FOUND, "Usuario no encontrado", ex.getMessage());
     }
 
+    // ✅ NUEVO HANDLER AÑADIDO
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleResourceNotFound(ResourceNotFoundException ex) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, "Recurso no encontrado", ex.getMessage());
+    }
+
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<Map<String, Object>> handleUsuarioYaExiste(UserAlreadyExistsException ex) {
         return buildErrorResponse(HttpStatus.CONFLICT, "El usuario ya existe", ex.getMessage());
