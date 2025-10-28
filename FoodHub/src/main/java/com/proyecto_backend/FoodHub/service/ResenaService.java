@@ -2,40 +2,50 @@ package com.proyecto_backend.FoodHub.service;
 
 import com.proyecto_backend.FoodHub.model.Resena;
 import com.proyecto_backend.FoodHub.repository.ResenaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class ResenaService {
 
-    private final ResenaRepository resenaRepository;
+    @Autowired
+    private ResenaRepository resenaRepository;
 
-    public ResenaService(ResenaRepository resenaRepository) {
-        this.resenaRepository = resenaRepository;
-    }
-
-    public List<Resena> listarTodos() {
-        return resenaRepository.findAll();
-    }
-
-    public Optional<Resena> buscarPorId(Long id) {
-        return resenaRepository.findById(id);
-    }
-
-    public Resena guardar(Resena resena) {
+    // 🔹 Crear o actualizar una reseña
+    public Resena guardarResena(Resena resena) {
         return resenaRepository.save(resena);
     }
 
-    public void eliminar(Long id) {
+    // 🔹 Obtener todas las reseñas
+    public List<Resena> obtenerTodas() {
+        return resenaRepository.findAll();
+    }
+
+    // 🔹 Obtener reseña por ID
+    public Optional<Resena> obtenerPorId(Long id) {
+        return resenaRepository.findById(id);
+    }
+
+    // 🔹 Eliminar reseña
+    public void eliminarResena(Long id) {
         resenaRepository.deleteById(id);
     }
 
-    public List<Resena> buscarPorProducto(Long productoId) {
+    // 🔹 Buscar reseñas por producto
+    public List<Resena> obtenerPorProducto(Long productoId) {
         return resenaRepository.findByProductoId(productoId);
     }
 
-    public List<Resena> buscarPorUsuario(Long usuarioId) {
+    // 🔹 Buscar reseñas por usuario
+    public List<Resena> obtenerPorUsuario(Long usuarioId) {
         return resenaRepository.findByUsuarioId(usuarioId);
+    }
+
+    // 🔹 Buscar reseñas por calificación específica
+    public List<Resena> obtenerPorCalificacion(int calificacion) {
+        return resenaRepository.findByCalificacion(calificacion);
     }
 }

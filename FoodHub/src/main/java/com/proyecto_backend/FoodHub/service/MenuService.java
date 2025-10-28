@@ -16,23 +16,28 @@ public class MenuService {
         this.menuRepository = menuRepository;
     }
 
+    // ✅ Listar todos los menús
     public List<Menu> listarTodos() {
         return menuRepository.findAll();
     }
 
+    // ✅ Buscar por ID
     public Optional<Menu> buscarPorId(Long id) {
         return menuRepository.findById(id);
     }
 
+    // ✅ Buscar por día
+    public Menu buscarPorDia(String dia) {
+        return menuRepository.findByDia(dia);
+    }
+
+    // ✅ Guardar (crear o actualizar)
     public Menu guardar(Menu menu) {
         return menuRepository.save(menu);
     }
 
+    // ✅ Eliminar por ID
     public void eliminar(Long id) {
         menuRepository.deleteById(id);
-    }
-
-    public Menu buscarPorDia(String dia) {
-        return menuRepository.findByDia(dia);
     }
 }

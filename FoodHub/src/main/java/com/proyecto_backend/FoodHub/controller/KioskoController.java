@@ -2,13 +2,14 @@ package com.proyecto_backend.FoodHub.controller;
 
 import com.proyecto_backend.FoodHub.model.Kiosko;
 import com.proyecto_backend.FoodHub.service.KioskoService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import java.util.Optional;
 
 @RestController
-@RequestMapping("/kioskos")
-@CrossOrigin(origins = "*")
+@RequestMapping("/api/kioskos")
+@CrossOrigin(origins = "*") // Permite peticiones desde cualquier origen (útil para el frontend)
 public class KioskoController {
 
     private final KioskoService kioskoService;
@@ -17,23 +18,63 @@ public class KioskoController {
         this.kioskoService = kioskoService;
     }
 
+    // ✅ Listar todos los kioskos
     @GetMapping
-    public List<Kiosko> listarKioskos() {
-        return kioskoService.listarTodos();
+    public ResponseEntity<List<Kiosko>> listarTodos() {
+        List<Kiosko> kioskos = kioskoService.listarTodos();
+        return ResponseEntity.ok(kioskos);
     }
 
+    // ✅ Buscar kiosko por ID
     @GetMapping("/{id}")
-    public Optional<Kiosko> obtenerPorId(@PathVariable Long id) {
-        return kioskoService.buscarPorId(id);
+    public ResponseEntity<Kiosko> obtenerPorId(@PathVariable Long id) {
+        return kioskoService.buscarPorId(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
+    // ✅ Buscar kiosko por nombre
+    @GetMapping("/nombre/{nombre}")
+    public ResponseEntity<Kiosko> obtenerPorNombre(@PathVariable String nombre) {
+        Kiosko kiosko = kioskoService.buscarPorNombre(nombre);
+        if (kiosko != null) {
+            return ResponseEntity.ok(kiosko);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // ✅ Crear un nuevo kiosko
     @PostMapping
-    public Kiosko crearKiosko(@RequestBody Kiosko kiosko) {
-        return kioskoService.guardar(kiosko);
+    public ResponseEntity<Kiosko> crear(@RequestBody Kiosko kiosko) {
+        Kiosko nuevoKiosko = kioskoService.guardar(kiosko);
+        return ResponseEntity.ok(nuevoKiosko);
     }
 
+    // ✅ Actualizar kiosko existente
+    @PutMapping("/{id}")
+    public ResponseEntity<Kiosko> actualizar(@PathVariable Long id, @RequestBody Kiosko kiosko) {
+        return kioskoService.buscarPorId(id)
+                .map(k -> {
+                    k.setNombre(kiosko.getNombre());
+                    k.setUbicacion(kiosko.getUbicacion());
+                    k.setHorario(kiosko.getHorario());
+                    k.setDescripcion(kiosko.getDescripcion());
+                    k.setProductos(kiosko.getProductos());
+                    Kiosko actualizado = kioskoService.guardar(k);
+                    return ResponseEntity.ok(actualizado);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // ✅ Eliminar kiosko por ID
     @DeleteMapping("/{id}")
-    public void eliminarKiosko(@PathVariable Long id) {
-        kioskoService.eliminar(id);
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        return kioskoService.buscarPorId(id)
+                .map(k -> {
+                    kioskoService.eliminar(id);
+                    return ResponseEntity.noContent().<Void>build();
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 }
