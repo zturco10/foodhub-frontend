@@ -1,12 +1,15 @@
 package com.proyecto_backend.FoodHub.security;
 
+import com.proyecto_backend.FoodHub.event.UsuarioRegistradoEvent;
 import com.proyecto_backend.FoodHub.model.Usuario;
 import com.proyecto_backend.FoodHub.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -19,11 +22,18 @@ public class AuthService {
     private JwtUtil jwtUtil;
     @Autowired
     private AuthenticationManager authManager;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
+    @Transactional // ✅ 5. Hacer el método transaccional
     public String register(Usuario usuario) {
         usuario.setContrasena(passwordEncoder.encode(usuario.getContrasena()));
-        usuarioRepository.save(usuario);
-        return jwtUtil.generateToken(usuario.getCorreo());
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
+
+        UsuarioRegistradoEvent evento = new UsuarioRegistradoEvent(this, usuarioGuardado.getCorreo(), usuarioGuardado.getNombre());
+        eventPublisher.publishEvent(evento);
+
+        return jwtUtil.generateToken(usuarioGuardado.getCorreo());
     }
 
     public String authenticate(String correo, String contrasena) {
