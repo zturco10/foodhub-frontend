@@ -108,6 +108,8 @@ public class ProductoControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+
+
     // --- ✅ Tests PUT (Nuevos) ---
     @Test
     @WithMockUser(roles = {"CLIENTE", "KIOSKERO", "ADMIN"}) // Cualquiera de estos puede actualizar (según PreAuthorize)

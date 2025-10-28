@@ -21,14 +21,14 @@ public class KioskoController {
     }
 
     @GetMapping
-    @PreAuthorize("permitAll()") // ✅ AÑADIDO (Cualquiera puede ver la lista)
+    @PreAuthorize("permitAll()")
     public ResponseEntity<List<KioskoDTO>> listarTodos() {
         List<KioskoDTO> kioskos = kioskoService.listarTodos();
         return ResponseEntity.ok(kioskos);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("permitAll()") // ✅ AÑADIDO (Cualquiera puede ver un kiosko)
+    @PreAuthorize("permitAll()")
     public ResponseEntity<KioskoDTO> obtenerPorId(@PathVariable Long id) {
         return kioskoService.buscarPorId(id)
                 .map(ResponseEntity::ok)
@@ -36,7 +36,7 @@ public class KioskoController {
     }
 
     @GetMapping("/nombre/{nombre}")
-    @PreAuthorize("permitAll()") // ✅ AÑADIDO (Cualquiera puede buscar)
+    @PreAuthorize("permitAll()")
     public ResponseEntity<KioskoDTO> obtenerPorNombre(@PathVariable String nombre) {
         KioskoDTO kiosko = kioskoService.buscarPorNombre(nombre);
         if (kiosko != null) {
@@ -47,26 +47,23 @@ public class KioskoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')") // (Este ya estaba)
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<KioskoDTO> crear(@RequestBody KioskoDTO kioskoDTO) {
         KioskoDTO nuevoKiosko = kioskoService.guardar(kioskoDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoKiosko);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'KIOSKERO')") // ✅ AÑADIDO (Admin o Kioskero pueden actualizar)
+    @PreAuthorize("hasAnyRole('ADMIN', 'KIOSKERO')")
     public ResponseEntity<KioskoDTO> actualizar(@PathVariable Long id, @RequestBody KioskoDTO kioskoDTO) {
-        // NOTA: Para un 'KIOSKERO', idealmente añadiríamos en el 'service'
-        // una validación para que solo pueda editar SU kiosko.
-        // Por ahora, la seguridad de roles está aplicada.
 
-        kioskoDTO.setId(id); // Asignamos el ID de la URL al DTO
+        kioskoDTO.setId(id);
         KioskoDTO actualizado = kioskoService.guardar(kioskoDTO);
         return ResponseEntity.ok(actualizado);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')") // ✅ AÑADIDO (Solo Admin puede borrar)
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         kioskoService.eliminar(id);
         return ResponseEntity.noContent().build();
