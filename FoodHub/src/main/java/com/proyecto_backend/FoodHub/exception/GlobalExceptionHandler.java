@@ -6,6 +6,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -37,6 +38,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccesoNoAutorizadoException.class)
     public ResponseEntity<Map<String, Object>> handleAccesoNoAutorizado(AccesoNoAutorizadoException ex) {
         return buildErrorResponse(HttpStatus.FORBIDDEN, "Acceso Denegado", ex.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDeniedException(AccessDeniedException ex) {
+        // Devolvemos explícitamente 403 Forbidden
+        return buildErrorResponse(HttpStatus.FORBIDDEN, "Acceso Denegado por Permisos", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
